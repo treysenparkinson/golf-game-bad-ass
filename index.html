@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>Bad Ass Golf: The Wiger Toods Story</title>
+  <meta name="description" content="An underdog mini-golf story. Wiger Toods is fresh out of County and terrible at golf. Make him great.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app">
+    <header id="hud">
+      <div class="brand">BAD ASS GOLF</div>
+      <div class="stat"><span class="lbl">HOLE</span><span id="hudHole">1/9</span></div>
+      <div class="stat name"><span id="hudName">WARM UP</span></div>
+      <div class="stat"><span class="lbl">PAR</span><span id="hudPar">2</span></div>
+      <div class="stat"><span class="lbl">STROKES</span><span id="hudStrokes">0</span></div>
+      <div class="stat"><span class="lbl">TOTAL</span><span id="hudTotal">E</span></div>
+      <div class="stat rep"><span class="lbl">REP</span><span id="hudRep">0</span></div>
+      <div class="btns">
+        <button id="btnRestart" title="Restart hole (R)" aria-label="Restart hole">&#8634;</button>
+        <button id="btnMute" title="Mute (M)" aria-label="Mute">&#9835;</button>
+      </div>
+    </header>
+    <div id="stage">
+      <canvas id="gl" width="960" height="600"></canvas>
+      <canvas id="game" width="960" height="600"></canvas>
+      <div id="overlay" class="overlay hidden"></div>
+    </div>
+  </div>
+  <script src="levels.js"></script>
+  <script src="story.js"></script>
+  <script src="render3d.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
