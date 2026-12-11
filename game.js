@@ -24,7 +24,7 @@
     grit: { label: 'GRIT', desc: 'Fewer shanks. Digs out of sand.', vals: [0.18, 0.12, 0.07, 0.03, 0.01, 0] },
   };
   const STAT_KEYS = ['power', 'aim', 'touch', 'grit'];
-  const COST = [2, 3, 4, 6, 8];
+  const COST = [1, 1, 2, 2, 3];
   const MAX_LEVEL = 5;
 
   const $ = (id) => document.getElementById(id);
@@ -795,7 +795,7 @@
     let coach = STORY.coach.some;
     if (totalLevels === MAX_LEVEL * 4) coach = STORY.coach.maxed;
     else if (P.rep < cheapest) coach = STORY.coach.broke;
-    else if (P.rep >= 12) coach = STORY.coach.rich;
+    else if (P.rep >= 8) coach = STORY.coach.rich;
 
     const rows = STAT_KEYS.map((k) => {
       const lv = P[k], st = STATS[k];

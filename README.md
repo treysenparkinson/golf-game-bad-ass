@@ -43,7 +43,7 @@ To put it online, enable GitHub Pages for this repository (Settings â†’ Pages â†
 | Eagle | 6 |
 | Hole in one | 8 |
 
-Between holes, spend REP at Coach Dot's range. Each level costs more than the last (2, 3, 4, 6, 8):
+Between holes, spend REP at Coach Dot's range. The five levels of a skill cost 1, 1, 2, 2 and 3 REP:
 
 - **Power**: hits it farther. Level 3 unlocks the fire shot.
 - **Aim**: calms the shaky hands.
