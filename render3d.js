@@ -11,7 +11,10 @@
 
   let gl = null, fx = null, glCanvas = null, fxCanvas = null, api = null;
   let prog = null, U = {}, meshes = {}, level = null, staticMesh = null, glowLines = [];
-  let fxScale = 1, introT = 1;
+  let fxScale = 1, introT = 1, ballSpin = 0;
+  // 'burger' is the default ball. 'classic' is the plain white golf ball.
+  const BALL_STYLE = 'burger';
+  const BALL_VIS = 1.3;            // the burger is drawn a little larger than the physics ball
   const cam = { base: { tx: 480, tz: 300, dist: 900 }, tx: 480, tz: 300, eye: [0, 0, 0], right: [1, 0, 0], up: [0, 1, 0], fwd: [0, 0, -1], vp: new Float32Array(16), tanHalf: Math.tan(FOV / 2), aspect: W / H };
 
   // ---------------------------------------------------------------- vectors
@@ -361,6 +364,41 @@
     ball(hands, 2.4, 2.4, 2.4, skin);
   }
 
+  function drawBall(b, dt) {
+    const sink = b.scale < 1 ? (1 - b.scale) * 12 : 0;
+    if (BALL_STYLE !== 'burger') {
+      draw(meshes.sphere, mTS(b.x, 7 * b.scale - sink + 0.2, b.y, 7 * b.scale, 7 * b.scale, 7 * b.scale), b.fire ? [1, 0.82, 0.5] : [1, 1, 1], b.fire ? 0.85 : 0.12);
+      return;
+    }
+    // The burger slides upright: it spins as it travels and leans into its speed.
+    const sp = Math.hypot(b.vx, b.vy), k = b.scale * BALL_VIS;
+    ballSpin += sp * dt * 0.07;
+    const tilt = Math.min(0.38, sp / 2400), dir = sp > 1 ? [b.vx / sp, b.vy / sp] : [1, 0];
+    const up = norm([dir[0] * Math.sin(tilt), Math.cos(tilt), dir[1] * Math.sin(tilt)]);
+    const x0 = norm(cross([0, 0, 1], up)), z0 = cross(x0, up);
+    const c = Math.cos(ballSpin), sn = Math.sin(ballSpin);
+    const ax = [0, 1, 2].map((i) => x0[i] * c + z0[i] * sn), az = [0, 1, 2].map((i) => z0[i] * c - x0[i] * sn);
+    const at = (h) => [b.x + up[0] * h * k, 0.2 - sink + up[1] * h * k, b.y + up[2] * h * k];
+    const sc = (v, m) => [v[0] * m * k, v[1] * m * k, v[2] * m * k];
+    const hot = b.fire ? 0.55 : 0;
+    const bun = [0.86, 0.58, 0.26], patty = [0.3, 0.15, 0.08], cheese = [1, 0.78, 0.14], lettuce = [0.36, 0.78, 0.24], seed = [1, 0.95, 0.8];
+    const disc = (h0, h, r, col, emis) => draw(meshes.cyl, mBasis(at(h0), sc(ax, r), sc(up, h), sc(az, r)), col, emis + hot);
+
+    disc(0, 2.6, 6.9, bun, 0.12);                                   // bottom bun
+    disc(2.6, 2.5, 7.5, patty, 0.05);                               // patty
+    const d1 = [0, 1, 2].map((i) => (ax[i] + az[i]) * 0.7071), d2 = [0, 1, 2].map((i) => (az[i] - ax[i]) * 0.7071);
+    draw(meshes.box, mBasis(at(5.1), sc(d1, 13.4), sc(up, 0.7), sc(d2, 13.4)), cheese, 0.3 + hot);   // cheese, corners poking out
+    disc(5.8, 0.8, 8, lettuce, 0.15);                               // lettuce
+    const top = at(6.6);
+    draw(meshes.sphere, mBasis(top, sc(ax, 7), sc(up, 5.4), sc(az, 7)), bun, 0.12 + hot);          // top bun
+    for (let i = 0; i < 7; i++) {                                    // sesame seeds
+      const th = i === 6 ? 0 : 0.62, ph = (i / 6) * TAU + 0.4;
+      const lx = Math.sin(th) * Math.cos(ph) * 7, ly = Math.cos(th) * 5.4, lz = Math.sin(th) * Math.sin(ph) * 7;
+      const p = [0, 1, 2].map((j) => top[j] + (ax[j] * lx + up[j] * ly + az[j] * lz) * k);
+      draw(meshes.sphere, mTS(p[0], p[1], p[2], 0.95 * k, 0.6 * k, 0.95 * k), seed, 0.4);
+    }
+  }
+
   function frame(dt) {
     if (!gl) return;
     const G = api.G, L = G.level, t = G.t, b = G.ball;
@@ -452,10 +490,7 @@
       draw(meshes.box, mDir(L.hole.x + Math.cos(a) * 9, 35, L.hole.y + Math.sin(a) * 9, a, 18, 11, 0.8), [1, 0.18, 0.37], 0.6);
     }
     // ball
-    if (b.visible) {
-      const sink = b.scale < 1 ? (1 - b.scale) * 10 : 0;
-      draw(meshes.sphere, mTS(b.x, 7 * b.scale - sink + 0.2, b.y, 7 * b.scale, 7 * b.scale, 7 * b.scale), b.fire ? [1, 0.82, 0.5] : [1, 1, 1], b.fire ? 0.85 : 0.12);
-    }
+    if (b.visible) drawBall(b, dt);
     const showGolfer = G.mode !== 'title';
     // --- blended pass
     gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
@@ -466,7 +501,7 @@
     }
     for (const z of L.boosts) draw(meshes.box, mTS(z.x + z.w / 2, 0.3, z.y + z.h / 2, z.w, 0.1, z.h), [1, 0.88, 0.3], 1, 0.16);
     for (const p of L.portals) for (const q of [p.a, p.b]) draw(meshes.cyl, mTS(q.x, 0.4, q.y, 13, 30, 13), [0.24, 1, 0.66], 1, 0.13);
-    if (b.visible) draw(meshes.cyl, mTS(b.x + 2, 0.25, b.y + 1, 7.5 * b.scale, 0.1, 7.5 * b.scale), [0, 0, 0], 1, 0.4);
+    if (b.visible) draw(meshes.cyl, mTS(b.x + 2, 0.25, b.y + 1, 9.5 * b.scale, 0.1, 9.5 * b.scale), [0, 0, 0], 1, 0.4);
     gl.depthMask(true);
     if (showGolfer) {
       // shadow first (blended), then the solid figure

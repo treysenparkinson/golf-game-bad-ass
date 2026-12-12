@@ -537,7 +537,9 @@
   function placeGolfer(snap, dt) {
     const g = G.golfer, b = G.ball, L = G.level;
     const a = stanceAngle();
-    let side = g.side;
+    // Stand on the far side of the ball so he never blocks the camera's view of it.
+    const ca = Math.cos(a);
+    let side = Math.abs(ca) > 0.25 ? (ca >= 0 ? 1 : -1) : g.side;
     const pos = (s) => ({ x: b.x + Math.sin(a) * 19 * s, y: b.y - Math.cos(a) * 19 * s });
     let t = pos(side);
     if (!onFloor(L, t.x, t.y)) {

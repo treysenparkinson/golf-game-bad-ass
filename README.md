@@ -4,6 +4,8 @@ A 3D underdog mini-golf game that runs in the browser.
 
 Wiger Toods ran the biggest underground mini-golf betting ring in the city and never once swung a club. Fresh out of County, he lands a groundskeeper job at Crusty Pines Municipal, and he is terrible at golf. Nine holes of lava, lasers and black holes stand between him and the Sterling Cup. Your job is to make him great.
 
+The ball is a burger. Bun, patty, cheese, lettuce, sesame seeds.
+
 *A work of fiction. Every character and event is made up.*
 
 ## Play
