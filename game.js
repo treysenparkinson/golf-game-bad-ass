@@ -1,4 +1,4 @@
-// BURGER GOLF: The Wiger Toods Story
+// BURGER GOLF
 // 3D mini-golf. Physics run on a flat plane; render3d.js draws it in WebGL.
 // No dependencies, no build step.
 (() => {
@@ -14,9 +14,22 @@
   const TAU = Math.PI * 2, DEG = Math.PI / 180;
 
   const LEVELS = window.GOLF_LEVELS;
-  const STORY = window.GOLF_STORY;
 
-  // Wiger's skills. Index = level 0..5.
+  // The golfer's look, and the one-liners that pop up over his head and on result screens.
+  const GOLFER = { skin: '#7a4a2e', outfit: '#d8322f', pants: '#1c1c26' };
+  const QUIPS = {
+    shank: ['My bad.', 'Wind got it.', 'That was a practice one.', 'Club slipped.', 'Who moved the burger?'],
+    lava: ['Well done. Too well done.', 'Flame-grilled.', 'That one stung.'],
+    laser: ['Zapped.', 'Okay, the lasers are real.'],
+    void: ['Where does it even go?', 'Gone. Just gone.'],
+    ace: ['Order up!', 'Too easy.', 'Call the news.'],
+    good: ['Nasty.', 'Extra cheese on that one.', 'Now we are cooking.'],
+    par: ['Respectable.', 'Getting there.'],
+    bad: ['We keep that between us.', 'Warm-up round.', 'Send it back to the kitchen.'],
+    mercy: ["Let's never speak of this."],
+  };
+
+  // The golfer's skills. Index = level 0..5.
   const STATS = {
     power: { label: 'POWER', desc: 'Hits it farther. Level 3 unlocks the fire shot.', vals: [600, 690, 780, 860, 930, 1000] },
     aim: { label: 'AIM', desc: 'Calms the shaky hands.', vals: [9, 6.5, 4.5, 2.8, 1.4, 0.4] },
@@ -117,7 +130,7 @@
   // --------------------------------------------------------------- game state
   const P = { power: 0, aim: 0, touch: 0, grit: 0, rep: 0 };
   const G = {
-    mode: 'title',          // title | story | play | sinking | done
+    mode: 'title',          // title | play | sinking | done
     levelIndex: 0, level: null, t: 0, clock: 0,
     strokes: 0, scores: [], pending: null,
     ball: { x: 0, y: 0, vx: 0, vy: 0, rest: true, visible: true, fire: false, safe: false, scale: 1 },
@@ -256,7 +269,7 @@
   }
   function quip(kind) {
     const g = G.golfer;
-    floatText(g.x, g.y - 26, '"' + pick(STORY.quips[kind]) + '"', '#ffd9a8', 14, 1.9);
+    floatText(g.x, g.y - 26, '"' + pick(QUIPS[kind]) + '"', '#ffd9a8', 14, 1.9);
   }
 
   // ------------------------------------------------------------------ physics
@@ -647,13 +660,13 @@
     const res = scoreName(strokes, L.par, mercy);
     G.pending = { strokes, rep: res.rep };
     const last = G.levelIndex === LEVELS.length - 1;
-    const line = pick(STORY.quips[res.kind]);
+    const line = pick(QUIPS[res.kind]);
     setTimeout(() => {
       showOverlay(
         `<div class="kicker">HOLE ${G.levelIndex + 1} &middot; ${L.name}</div>
          <h2 class="result ${res.kind}">${res.title}</h2>
          <div class="sub">${strokes} stroke${strokes === 1 ? '' : 's'} on a par ${L.par}</div>
-         <div class="quote"><span style="color:${STORY.cast.wiger.color}">WIGER:</span> "${line}"</div>
+         <div class="quote">"${line}"</div>
          <div class="rep-earned ${res.rep ? '' : 'none'}">${res.rep ? '+' + res.rep + ' REP' : 'NO REP'}</div>
          <div class="row">
            <button class="primary" data-act="next">${last ? 'FINISH THE ROUND' : 'HIT THE RANGE'}</button>
@@ -665,9 +678,9 @@
             G.scores[G.levelIndex] = G.pending.strokes;
             P.rep += G.pending.rep;
             updateHud();
-            if (last) showEnding(); else showTraining();
+            if (last) showScorecard(); else showTraining();
           },
-          retry() { hideOverlay(); loadLevel(G.levelIndex); G.mode = 'play'; holeBanner(); },
+          retry() { beginHole(G.levelIndex); },
         }
       );
     }, mercy ? 500 : 250);
@@ -679,18 +692,10 @@
   }
 
   function beginHole(i) {
+    hideOverlay();
     loadLevel(i);
-    G.mode = 'story';
-    const steps = [];
-    if (i === 0) steps.push((cb) => showDialog(STORY.intro, cb));
-    if (STORY.chapters[i]) steps.push((cb) => showChapter(STORY.chapters[i], cb));
-    steps.push((cb) => showDialog(STORY.holes[i], cb));
-    let k = 0;
-    const run = () => {
-      if (k < steps.length) steps[k++](run);
-      else { hideOverlay(); G.mode = 'play'; holeBanner(); }
-    };
-    run();
+    G.mode = 'play';
+    holeBanner();
   }
 
   function newGame() {
@@ -703,7 +708,6 @@
   function showOverlay(html, actions, cls) {
     overlay.className = 'overlay ' + (cls || '');
     overlay.innerHTML = `<div class="panel">${html}</div>`;
-    overlay.onclick = null;
     overlay.querySelectorAll('[data-act]').forEach((el) => {
       el.addEventListener('click', (ev) => {
         ev.stopPropagation();
@@ -715,78 +719,18 @@
   function hideOverlay() {
     overlay.className = 'overlay hidden';
     overlay.innerHTML = '';
-    overlay.onclick = null;
   }
-
-  function portrait(look) {
-    if (!look) return '';
-    let hat = '';
-    if (look.style === 'cap') {
-      hat = `<path d="M24 31 Q23 12 40 12 Q57 12 56 31 Z" fill="${look.hat}"/>
-             <path d="M22 29 H60 Q67 30 68 35 H22 Z" fill="${look.hat}"/>`;
-    } else if (look.style === 'visor') {
-      hat = `<path d="M25 24 Q26 12 40 12 Q54 12 55 24 Z" fill="${look.hair}"/>
-             <rect x="24" y="23" width="32" height="6" rx="2" fill="${look.hat}"/>
-             <path d="M24 28 H60 Q67 29 68 34 H24 Z" fill="${look.hat}"/>`;
-    } else {
-      hat = `<path d="M25 28 Q24 12 40 12 Q56 12 55 28 Q48 20 40 20 Q32 20 25 28 Z" fill="${look.hair}"/>`;
-    }
-    return `<svg class="portrait" viewBox="0 0 80 80" aria-hidden="true">
-      <rect width="80" height="80" rx="12" fill="#151226"/>
-      <path d="M8 80 Q10 57 40 57 Q70 57 72 80 Z" fill="${look.top}"/>
-      <rect x="34" y="46" width="12" height="15" rx="4" fill="${look.skin}"/>
-      <ellipse cx="40" cy="34" rx="15" ry="17" fill="${look.skin}"/>
-      ${hat}
-      <circle cx="34" cy="37" r="1.8" fill="#14101a"/><circle cx="46" cy="37" r="1.8" fill="#14101a"/>
-      <path d="M35 45 Q40 48 45 45" stroke="#14101a" stroke-width="1.6" fill="none" stroke-linecap="round"/>
-    </svg>`;
-  }
-
-  function showDialog(lines, done) {
-    let i = 0;
-    const step = () => {
-      if (i >= lines.length) { done(); return; }
-      const ln = lines[i++], who = STORY.cast[ln.who];
-      const look = who.look ? { ...who.look } : null;
-      if (ln.who === 'wiger' && look) look.top = STORY.outfits[chapterOf(G.levelIndex)];
-      showOverlay(
-        `${portrait(look)}
-         <div class="speech">
-           ${who.name ? `<div class="who" style="color:${who.color}">${who.name}</div>` : ''}
-           <div class="line ${who.name ? '' : 'narration'}">${ln.text}</div>
-           <div class="hint">click or press space &rsaquo;</div>
-         </div>`,
-        {}, 'dialog'
-      );
-      overlay.onclick = () => { Sfx.ensure(); Sfx.click(); step(); };
-    };
-    step();
-  }
-
-  function showChapter(ch, done) {
-    showOverlay(
-      `<div class="kicker">${ch.tag}</div>
-       <h2 class="chapter">${ch.title}</h2>
-       <div class="sub">${ch.blurb}</div>
-       <div class="hint">click or press space &rsaquo;</div>`,
-      {}, 'chapter-card'
-    );
-    overlay.onclick = () => { Sfx.ensure(); Sfx.click(); done(); };
-  }
-
-  const chapterOf = (i) => (i >= 6 ? 2 : i >= 3 ? 1 : 0);
 
   function showTitle() {
     G.mode = 'title';
     const best = store.get('bag_best');
     showOverlay(
       `<h1 class="logo">BURGER<br>GOLF</h1>
-       <div class="tagline">THE WIGER TOODS STORY</div>
-       <p class="pitch">Fresh out of County. Never swung a club. Nine holes of lava, lasers and black holes stand between him and the Sterling Cup. He's terrible. Make him great.</p>
-       <button class="primary big" data-act="start">START HIS STORY</button>
+       <div class="tagline">9 HOLES &middot; LAVA &middot; LASERS &middot; BLACK HOLES</div>
+       <p class="pitch">Putt a burger through nine holes of mini-golf mayhem. Your swing starts out shaky. Earn REP on every hole and train it up.</p>
+       <button class="primary big" data-act="start">TEE OFF</button>
        <div class="howto">Drag back anywhere and release to swing &middot; R restarts a hole &middot; M mutes</div>
-       ${best ? `<div class="hint">Best round: ${best} strokes</div>` : ''}
-       <div class="fine">A work of fiction. Every character and event is made up.</div>`,
+       ${best ? `<div class="hint">Best round: ${best} strokes</div>` : ''}`,
       { start() { newGame(); } }, 'title'
     );
   }
@@ -794,10 +738,9 @@
   function showTraining() {
     const totalLevels = STAT_KEYS.reduce((s, k) => s + P[k], 0);
     const cheapest = Math.min(...STAT_KEYS.filter((k) => P[k] < MAX_LEVEL).map((k) => COST[P[k]]), 99);
-    let coach = STORY.coach.some;
-    if (totalLevels === MAX_LEVEL * 4) coach = STORY.coach.maxed;
-    else if (P.rep < cheapest) coach = STORY.coach.broke;
-    else if (P.rep >= 8) coach = STORY.coach.rich;
+    let tip = 'Spend REP to sharpen your swing. Fix what hurts most.';
+    if (totalLevels === MAX_LEVEL * 4) tip = 'Everything is maxed. Nothing left to train.';
+    else if (P.rep < cheapest) tip = 'Not enough REP to train. Score a bogey or better to earn some.';
 
     const rows = STAT_KEYS.map((k) => {
       const lv = P[k], st = STATS[k];
@@ -811,9 +754,9 @@
     }).join('');
 
     showOverlay(
-      `<div class="kicker">COACH DOT'S RANGE</div>
+      `<div class="kicker">THE RANGE</div>
        <h2 class="chapter">TRAINING</h2>
-       <div class="quote"><span style="color:${STORY.cast.dot.color}">DOT:</span> "${coach}"</div>
+       <div class="sub">${tip}</div>
        <div class="rep-bank">REP <b>${P.rep}</b></div>
        <div class="stats">${rows}</div>
        <button class="primary" data-act="go">NEXT HOLE</button>`,
@@ -831,36 +774,34 @@
     );
   }
 
-  function showEnding() {
-    const finalThree = G.scores[6] + G.scores[7] + G.scores[8];
-    const won = finalThree <= STORY.rivalScore;
-    G.mode = 'story';
-    if (won) Sfx.win();
-    showDialog(won ? STORY.win : STORY.lose, () => showScorecard(won, finalThree));
-  }
-
-  function showScorecard(won, finalThree) {
+  function showScorecard() {
     const total = G.scores.reduce((s, v) => s + v, 0);
     const par = LEVELS.reduce((s, l) => s + l.par, 0);
-    const best = parseInt(store.get('bag_best') || '0', 10);
-    if (!best || total < best) store.set('bag_best', String(total));
-    const cells = (fn) => LEVELS.map((l, i) => `<td class="${i >= 6 ? 'cup' : ''}">${fn(l, i)}</td>`).join('');
     const diff = total - par;
+    const best = parseInt(store.get('bag_best') || '0', 10);
+    const newBest = !best || total < best;
+    if (newBest) store.set('bag_best', String(total));
+    let rating = ['STILL RAW', 'bad'];
+    if (diff <= -5) rating = ['GRILL MASTER', 'ace'];
+    else if (diff < 0) rating = ['WELL DONE', 'good'];
+    else if (diff === 0) rating = ['PAR FOR THE COURSE', 'par'];
+    else if (diff <= 6) rating = ['MEDIUM RARE', 'par'];
+    if (diff <= 0) Sfx.win();
+    const cells = (fn) => LEVELS.map((l, i) => `<td>${fn(l, i)}</td>`).join('');
     showOverlay(
-      `<div class="kicker">${won ? 'STERLING CUP CHAMPION' : 'STERLING CUP RUNNER-UP'}</div>
-       <h2 class="result ${won ? 'ace' : 'bad'}">${won ? 'WIGER WINS' : 'SO CLOSE'}</h2>
-       <div class="sub">Final three holes: Wiger ${finalThree}, Chad ${STORY.rivalScore}</div>
+      `<div class="kicker">ROUND COMPLETE</div>
+       <h2 class="result ${rating[1]}">${rating[0]}</h2>
        <table class="card">
          <tr><th>HOLE</th>${cells((l, i) => i + 1)}<th>TOT</th></tr>
          <tr><th>PAR</th>${cells((l) => l.par)}<td>${par}</td></tr>
-         <tr><th>WIGER</th>${cells((l, i) => {
+         <tr><th>YOU</th>${cells((l, i) => {
            const s = G.scores[i], c = s < l.par ? 'under' : s > l.par ? 'over' : '';
            return `<span class="${c}">${s}</span>`;
          })}<td><b>${total}</b></td></tr>
        </table>
-       <div class="sub">${total} strokes (${diff === 0 ? 'even par' : (diff > 0 ? '+' : '') + diff})</div>
-       <button class="primary" data-act="again">${won ? 'PLAY AGAIN' : 'RUN IT BACK'}</button>`,
-      { again() { showTitle(); loadLevel(0); G.mode = 'title'; } }, 'final'
+       <div class="sub">${total} strokes (${diff === 0 ? 'even par' : (diff > 0 ? '+' : '') + diff})${newBest ? ' &middot; new best round' : ''}</div>
+       <button class="primary" data-act="again">PLAY AGAIN</button>`,
+      { again() { loadLevel(0); showTitle(); } }, 'final'
     );
   }
 
@@ -929,7 +870,7 @@
       if (overlay.classList.contains('hidden')) return;
       e.preventDefault();
       const btn = overlay.querySelector('button.primary');
-      if (btn) btn.click(); else if (overlay.onclick) overlay.onclick();
+      if (btn) btn.click();
     }
   });
 
@@ -953,7 +894,7 @@
     step(seconds) { for (let i = 0; i < seconds * 120; i++) update(1 / 120); },
   };
 
-  const has3d = R.init($('gl'), canvas, { G, P, STORY, spinnerSegs, sliderRect, laserState, predict, skill, chapterOf });
+  const has3d = R.init($('gl'), canvas, { G, P, GOLFER, spinnerSegs, sliderRect, laserState, predict, skill });
   R.resize();
   loadLevel(0);
   if (has3d) showTitle();

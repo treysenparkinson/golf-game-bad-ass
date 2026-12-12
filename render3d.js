@@ -321,9 +321,8 @@
   const IDENT = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
 
   function drawGolfer(G) {
-    const g = G.golfer, look = api.STORY.cast.wiger.look, ch = api.chapterOf(G.levelIndex);
-    const outfit = hex(api.STORY.outfits[ch]), skin = hex(look.skin), cap = [0.07, 0.07, 0.09], shoe = [0.93, 0.93, 0.95];
-    const pants = ch === 0 ? outfit.map((c) => c * 0.86) : [0.1, 0.1, 0.14];
+    const g = G.golfer, look = api.GOLFER;
+    const outfit = hex(look.outfit), skin = hex(look.skin), pants = hex(look.pants), cap = [0.07, 0.07, 0.09], shoe = [0.93, 0.93, 0.95];
     const S = 1.5;                                   // figure scale
     const d = [Math.cos(g.ang), Math.sin(g.ang)], f = [-Math.sin(g.ang) * g.side, Math.cos(g.ang) * g.side];
     // local (along the shot, toward the ball, up) -> world
