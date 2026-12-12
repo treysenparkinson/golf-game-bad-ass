@@ -200,6 +200,61 @@ button.big { font-size: 17px; padding: 15px 30px; }
 .stat-row button { padding: 8px 12px; font-size: 11.5px; white-space: nowrap; }
 .stat-row button:not(:disabled) { border-color: var(--gold); color: var(--gold); }
 
+/* ----------------------------------------------------------- multiplayer */
+#mpBoard {
+  position: absolute;
+  top: 10px; left: 10px;
+  z-index: 3;
+  min-width: 170px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(61, 245, 255, 0.35);
+  background: rgba(10, 8, 20, 0.82);
+  font-size: 12.5px;
+}
+#mpBoard.hidden { display: none; }
+.mp-code { display: flex; justify-content: space-between; align-items: center; gap: 10px; color: var(--dim); font-size: 10px; letter-spacing: 2px; font-weight: 700; margin-bottom: 5px; }
+.mp-code button { padding: 2px 7px; font-size: 9px; letter-spacing: 1px; border-radius: 6px; border-width: 1px; }
+.mp-row { display: flex; align-items: center; gap: 7px; padding: 2px 0; }
+.mp-row i, .mp-table td.who i { width: 9px; height: 9px; border-radius: 50%; flex: none; display: inline-block; }
+.mp-row .n { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mp-row .h { color: #cfcbe6; min-width: 26px; text-align: right; }
+.mp-row .t { min-width: 26px; text-align: right; font-weight: 800; color: var(--gold); }
+.mp-row.me .n { font-weight: 800; color: #fff; }
+.mp-timer { margin-top: 5px; padding-top: 5px; border-top: 1px solid rgba(255, 255, 255, 0.14); color: var(--orange); font-weight: 700; font-size: 11.5px; }
+
+.mp-form { display: grid; gap: 9px; max-width: 290px; margin: 14px auto 12px; }
+.mp-form label { display: grid; gap: 4px; text-align: left; font-size: 10px; letter-spacing: 2px; color: var(--dim); font-weight: 700; }
+.mp-form input, .mp-share input {
+  font: 700 16px var(--body);
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1.5px solid rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--ink);
+  -webkit-user-select: text; user-select: text;
+  min-width: 0;
+}
+.mp-form input:focus, .mp-share input:focus { outline: none; border-color: var(--cyan); }
+#mpCode { text-transform: uppercase; letter-spacing: 6px; text-align: center; }
+.mp-or { color: var(--dim); font-size: 12px; margin-top: 4px; }
+.mp-error { color: var(--red); font-weight: 700; margin-top: 8px; }
+button.quiet { border-color: rgba(255, 255, 255, 0.2); color: var(--dim); }
+.mp-bigcode { letter-spacing: 12px; margin-left: 12px; }
+.mp-share { display: flex; gap: 8px; max-width: 460px; margin: 6px auto 12px; }
+.mp-share input { flex: 1; font-size: 12.5px; font-weight: 500; }
+.mp-list { max-width: 300px; margin: 0 auto; text-align: left; font-size: 15px; }
+.mp-list .mp-row { padding: 5px 2px; border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
+.mp-list .mp-row .t { color: var(--dim); font-size: 10px; letter-spacing: 1.5px; min-width: 40px; }
+.mp-table td.who { text-align: left; white-space: nowrap; }
+.mp-table td.who i { margin-right: 7px; }
+.mp-table tr.me td { background: rgba(61, 245, 255, 0.09); }
+.mp-winner { font-size: clamp(30px, 6vw, 58px); }
+.overlay.waiting { background: rgba(6, 5, 12, 0.5); backdrop-filter: none; -webkit-backdrop-filter: none; align-items: flex-start; }
+.overlay.waiting .panel { margin-top: 12px; max-width: 460px; padding: 14px 18px; border-radius: 14px; border: 1px solid rgba(61, 245, 255, 0.35); background: rgba(10, 8, 20, 0.9); }
+.overlay.waiting .chapter { font-size: 30px; }
+.btns button:disabled { opacity: 0.3; cursor: default; }
+
 /* ------------------------------------------------------------- scorecard */
 .card { margin: 12px auto 8px; border-collapse: collapse; font-size: 14px; }
 .card th, .card td { border: 1px solid rgba(255, 255, 255, 0.18); padding: 6px 9px; min-width: 34px; }

@@ -11,7 +11,7 @@
 
   let gl = null, fx = null, glCanvas = null, fxCanvas = null, api = null;
   let prog = null, U = {}, meshes = {}, level = null, staticMesh = null, glowLines = [];
-  let fxScale = 1, introT = 1, ballSpin = 0;
+  let fxScale = 1, introT = 1;
   // 'burger' is the default ball. 'classic' is the plain white golf ball.
   const BALL_STYLE = 'burger';
   const BALL_VIS = 1.3;            // the burger is drawn a little larger than the physics ball
@@ -371,11 +371,11 @@
     }
     // The burger slides upright: it spins as it travels and leans into its speed.
     const sp = Math.hypot(b.vx, b.vy), k = b.scale * BALL_VIS;
-    ballSpin += sp * dt * 0.07;
+    b.spin = (b.spin || 0) + sp * dt * 0.07;
     const tilt = Math.min(0.38, sp / 2400), dir = sp > 1 ? [b.vx / sp, b.vy / sp] : [1, 0];
     const up = norm([dir[0] * Math.sin(tilt), Math.cos(tilt), dir[1] * Math.sin(tilt)]);
     const x0 = norm(cross([0, 0, 1], up)), z0 = cross(x0, up);
-    const c = Math.cos(ballSpin), sn = Math.sin(ballSpin);
+    const c = Math.cos(b.spin), sn = Math.sin(b.spin);
     const ax = [0, 1, 2].map((i) => x0[i] * c + z0[i] * sn), az = [0, 1, 2].map((i) => z0[i] * c - x0[i] * sn);
     const at = (h) => [b.x + up[0] * h * k, 0.2 - sink + up[1] * h * k, b.y + up[2] * h * k];
     const sc = (v, m) => [v[0] * m * k, v[1] * m * k, v[2] * m * k];
@@ -490,6 +490,13 @@
     }
     // ball
     if (b.visible) drawBall(b, dt);
+    // other players' burgers, each on a ring in its player's colour
+    const ghosts = api.ghosts();
+    for (const g of ghosts) {
+      if (!g.visible) continue;
+      drawBall(g, dt);
+      draw(meshes.torus, mTS(g.x, 0.9, g.y, 12.5, 12.5, 12.5), hex(g.color), 1);
+    }
     const showGolfer = G.mode !== 'title';
     // --- blended pass
     gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
@@ -580,6 +587,16 @@
     }
     c.globalAlpha = 1;
     c.globalCompositeOperation = 'source-over';
+
+    // name tags over other players
+    c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.font = '800 12px "Avenir Next", "Segoe UI", system-ui, sans-serif';
+    for (const g of api.ghosts()) {
+      if (!g.visible) continue;
+      const s = project(g.x, 30, g.y);
+      c.lineWidth = 3; c.strokeStyle = 'rgba(0,0,0,0.8)'; c.strokeText(g.name, s.x, s.y);
+      c.fillStyle = g.color; c.fillText(g.name, s.x, s.y);
+    }
 
     drawAim(c, G);
 

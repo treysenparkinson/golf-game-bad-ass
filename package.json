@@ -1,0 +1,12 @@
+{
+  "name": "burger-golf",
+  "version": "1.0.0",
+  "private": true,
+  "description": "3D mini-golf with a burger for a ball, solo or online with friends.",
+  "scripts": {
+    "start": "node server/server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
