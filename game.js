@@ -1,4 +1,4 @@
-// BAD ASS GOLF: The Wiger Toods Story
+// BURGER GOLF: The Wiger Toods Story
 // 3D mini-golf. Physics run on a flat plane; render3d.js draws it in WebGL.
 // No dependencies, no build step.
 (() => {
@@ -778,7 +778,7 @@
     G.mode = 'title';
     const best = store.get('bag_best');
     showOverlay(
-      `<h1 class="logo">BAD ASS<br>GOLF</h1>
+      `<h1 class="logo">BURGER<br>GOLF</h1>
        <div class="tagline">THE WIGER TOODS STORY</div>
        <p class="pitch">Fresh out of County. Never swung a club. Nine holes of lava, lasers and black holes stand between him and the Sterling Cup. He's terrible. Make him great.</p>
        <button class="primary big" data-act="start">START HIS STORY</button>

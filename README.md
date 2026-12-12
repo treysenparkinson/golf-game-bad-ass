@@ -1,4 +1,4 @@
-# Bad Ass Golf: The Wiger Toods Story
+# Burger Golf: The Wiger Toods Story
 
 A 3D underdog mini-golf game that runs in the browser.
 
